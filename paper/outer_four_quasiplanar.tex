@@ -1,0 +1,65 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\id}[1]{\texttt{\detokenize{#1}}}
+\newtheorem{theorem}{Theorem}
+\title{Outer 4-Quasi-Planar Drawings: Arbitrary-Depth Satellite Trees, Planar 3-Trees, and a 10-Vertex Planar Lower Bound}
+\author{idyllic47}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A graph is outer $k$-quasi-planar if its vertices can be placed on a circle with straight-line chords so that no $k$ edges pairwise cross in their interiors. Every $3$-page book embedding avoids $4$-crossings, while Yannakakis's $4$-page theorem guarantees outer $5$-quasi-planarity for all planar graphs. Whether every planar graph admits an outer $4$-quasi-planar drawing (Question~18 of Chaplick et al.) remains open. We formalize and prove in Lean~4.36.0 that: (1) all planar $3$-trees admit $3$-page book embeddings and hence outer $4$-quasi-planar drawings; (2) the Bekos et al.\ $4$-page graph family $G_N$ ($Q_{10}$) extends to arbitrary-depth, arbitrary-branching recursive satellite hierarchies $H_N$ while remaining outer $4$-quasi-planar; (3) the minimum vertex order of any planar counterexample is at least $10$, established via an exact classification showing $K_8$ is the unique $8$-vertex obstruction and every $K_5$-free $9$-vertex graph is outer $4$-quasi-planar (with $K_8$ demonstrating that $4$-page embeddability alone does not imply outer $4$-quasi-planarity); and (4) order-preserving edge splicing faces a sharp threshold of $12$ vertices.
+\end{abstract}
+
+\section{Definitions and basic invariants}
+A simple graph \id{Graph n} on $n$ vertices has outer $k$-quasi-planar drawings (\id{IsOuterKQuasiPlanar G k}) when a bijection $r : \mathrm{Fin}\ n \to \mathrm{Fin}\ n$ yields no $k$ edges whose image chord intervals pairwise strictly interleave (\id{HasKCrossing G r k}). Every $p$-page book embedding (\id{HasBookEmbedding G p}) avoids $(p+1)$-crossings (\id{book_implies_outer_quasiplanar}), circular shifts and reversals preserve crossing sets (\id{outer_quasiplanar_shift_inv}, \id{outer_quasiplanar_rev_inv}), subgraphs preserve avoidance (\id{outer_quasiplanar_mono_subgraph}), and every graph with $n < 2k$ vertices is outer $k$-quasi-planar (\id{outer_quasiplanar_of_small}).
+
+\section{Bipolar interval criteria and arbitrary-depth Bekos satellites}
+Let a circular layout of a parent graph contain a private contiguous interval $[l,h]$ with poles $h < u < v$ to its right, such that every parent edge has both endpoints outside $[l,h]$. Consider any child subgraph whose edges either have both endpoints in $[l,h]$ or connect $[l,h]$ to $\{u,v\}$.
+
+\begin{theorem}[\id{OuterFourQuasiPlanar.Recursive.all_interval_children_iff}]\label{th:bipolar}
+Every outer $4$-quasi-planar child graph compatible with interval $[l,h]$ and poles $u,v$ attaches to the parent layout without creating a $4$-crossing if and only if adding the two representative chords $(l,u)$ and $(h,v)$ to the parent layout avoids $4$-crossings.
+\end{theorem}
+
+Specializing Theorem~\ref{th:bipolar} and a multi-copy pole-sharing lemma to Bekos et al.'s $10$-sector open strip $Q_{10}$ ($1056$ edges per strip) and $N$-fold shared-pole assemblies $H_N = G_N$ \cite{bek}:
+\begin{theorem}[\id{bekos_hierarchy_outer4}, \id{recursive_satellites_outer4}]
+For every multiplicity $n$ and recursion depth $d$, the Bekos satellite hierarchy \id{bekosHierarchy n d} (as well as arbitrary mixed-depth recursive satellite trees \id{SatelliteTree}) admits an explicit outer $4$-quasi-planar drawing.
+\end{theorem}
+
+The standalone ring family (\id{bekos_ring_outer4}) and single-level satellite ring (\id{satellite_ring_outer4}) follow from the same sector-composition mechanism (\id{sector_composition}, \id{ring_templates_free}). In particular, for the $275$-vertex $4$-page witness \id{bekos_275_layout}, Lean independently checks both $\omega=3$ (\id{bekos_275_outer4}) and fixed-order $\chi=4$ (\id{bekos_layout_not_three_pages}, \id{bekos_layout_four_pages}).
+
+\section{Planar 3-trees and 3-page book embeddings}
+Representing stacked triangulations recursively as rooted \id{FaceTree} subdivisions above an outer triangle face, \id{PlanarThreeTrees} formalizes Heath's recursive $3$-page layout \cite{hea}, placing the three child interiors in order $(h, d, f^{\mathrm{rev}}, g, c, a, b)$ and assigning far-corner chords to pages $0$ and $1$ modulo cyclic face rotations. Identifying cross-child page conflicts reduces non-crossing across different subtrees to checking seven compressed positions (\id{d,c,a,b} plus three collapsed child intervals):
+
+\begin{theorem}[\id{planar_three_tree_book}, \id{planar_three_tree_outer4}, \id{outer4_of_at_most_three_pages}]
+Every planar $3$-tree admits a $3$-page book embedding, and consequently an outer $4$-quasi-planar drawing. More generally, every graph with book thickness at most $3$ is outer $4$-quasi-planar.
+\end{theorem}
+
+\section{Nine-vertex $K_5$-free theorem and $K_8$ separation}
+On eight vertices, a $4$-crossing requires all four antipodal pairs. Hence any missing edge $uv$ can be placed antipodally to avoid $4$-crossings:
+\begin{theorem}[\id{eight_fails_iff_complete}, \id{nine_vertices}, \id{four_pages_alone_insufficient}]\label{th:nine}
+An $8$-vertex simple graph fails outer $4$-quasi-planarity if and only if it is $K_8$. Moreover, every $K_5$-free $9$-vertex graph is outer $4$-quasi-planar; consequently, any planar counterexample to Question~18 has at least $10$ vertices. Meanwhile, $K_8$ has book thickness $4$ yet fails outer $4$-quasi-planarity.
+\end{theorem}
+
+The $9$-vertex proof greedily extracts three vertex-disjoint missing edges (using $K_5$-freeness on $9$, $7$, and $5$ remaining vertices) and places them at chord pairs $(0,4),(3,7),(1,6)$ on the $9$-cycle, reducing the remaining step-$4$ chords to three disjoint $P_3$ paths, each supporting at most one chord of any $4$-crossing.
+
+\section{Sharp 12-vertex threshold for order-preserving edge splicing}
+When extending an existing outer $4$-quasi-planar vertex order by inserting one common neighbor $x$ of an edge $uv$ without reordering old vertices, any short chord leaving at most two vertices on one open arc avoids $4$-crossings (\id{add_short_rows}). For $n\le 11$, placing $x$ near the midpoint of the shorter $uv$-arc guarantees both new chords are short (\id{small_splice_extends}). At $n=12$, an explicit $12$-vertex $4$-quasi-planar layout (\id{lock_parent_fixed}) and a $12$-vertex stacked planar $3$-tree (\id{stacked_parent_fixed}) admit no valid insertion slot (\id{lock_every_gap_fails}, \id{stacked_face_every_gap_fails}), although global reordering yields a $2$-page book embedding (\id{lock_reordered_two_pages}, \id{stacked_reordered_two_pages}).
+
+\section{Lean 4 formalization}
+The standalone library \id{OuterFourQuasiPlanar} compiles cleanly under \id{leanprover/lean4:v4.36.0} with \id{Std} only across eight modules (\id{GraphBase}, \id{Core}, \id{SatelliteRing}, \id{RecursiveSatellites}, \id{PlanarThreeTrees}, \id{EightVertices}, \id{NineVertices}, \id{StackedSplice}), with zero \id{sorry}, \id{axiom}, \id{unsafe}, or \id{native_decide} tokens. Audited theorems use only \id{propext}, \id{Classical.choice}, and \id{Quot.sound}. Manuscript preparation was AI-assisted.
+
+\begin{thebibliography}{9}
+\bibitem{ckl} S. Chaplick, M. Kryven, G. Liotta, M. L\"offler and A. Wolff.
+Beyond outerplanarity: Question 18.
+\emph{Computational Geometry} / CGC Question 18; see also S. Pupyrev, \href{https://spupyrev.github.io/layoutproblems.html}{Linear Layout Open Problems}.
+\bibitem{bek} M. A. Bekos, S. Cornelsen, L. Grilli, S.-H. Hong and M. Kaufmann.
+\href{https://arxiv.org/pdf/2004.07630}{On the track number and book thickness of planar graphs}.
+\emph{JoCG} (2020).
+\bibitem{hea} L. S. Heath.
+\href{https://doi.org/10.1109/SFCS.1984.715903}{Embedding planar graphs in seven pages}.
+\emph{FOCS 1984}.
+\end{thebibliography}
+\end{document}

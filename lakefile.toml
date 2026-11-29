@@ -1,0 +1,5 @@
+name = "OuterFourQuasiPlanar"
+defaultTargets = ["OuterFourQuasiPlanar"]
+
+[[lean_lib]]
+name = "OuterFourQuasiPlanar"
